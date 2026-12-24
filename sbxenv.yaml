@@ -1,0 +1,28 @@
+# Docker Sandboxes environment file. Start on the host with: sbx env run
+schemaVersion: "1"
+name: ai-toolbox
+
+# Built-in name; resolves to the workload kit docker.io/sbx/claude:latest
+agent: claude
+
+# Clone mode: the agent works on a private clone, not on the host working tree.
+workspace:
+  path: .
+  clone: true
+
+kits:
+  # Git user.name / user.email from the host (attribution only, no auth or signing)
+  - docker.io/sbx/git-identity:latest
+  # Firewall exceptions; edit the host list in the kit
+  - ./sbx/kits/network-allow
+  # Installs gh and requests the GitHub credential
+  - docker.io/sbx/github-cli:latest
+
+# Approves sending the GitHub credential to these hosts only.
+# The token itself is set on the host: sbx secret set github
+bindings:
+  github:
+    apiKey:
+      domains:
+        - api.github.com
+        - github.com
