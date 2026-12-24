@@ -15,6 +15,8 @@ kits:
   - docker.io/sbx/git-identity:latest
   # Firewall exceptions; edit the host list in the kit
   - ./sbx/kits/network-allow
+  # Nix and devenv, loaded automatically in projects with an .envrc
+  - ./sbx/kits/devenv
   # Installs gh and requests the GitHub credential
   - docker.io/sbx/github-cli:latest
 

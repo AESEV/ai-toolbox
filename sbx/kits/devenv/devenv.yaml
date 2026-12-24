@@ -1,0 +1,78 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: Nix and devenv
+description: Single-user Nix with devenv, loaded automatically through direnv
+
+args:
+  nixVersion:
+    default: "2.36.1"
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+    description: Nix release to install (a tag of the nixos/nix image)
+    buildArg: NIX_VERSION
+
+# The devenv and direnv versions follow from the nixpkgs commit pinned in
+# devenv.dockerfile. Update them here whenever that commit changes.
+provides:
+  - "nix@${{ kit.args.nixVersion }}"
+  - devenv@2.4.0
+  - direnv@2.38.2
+
+dockerfile: devenv.dockerfile
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      # The project environment is built while the sandbox is created ...
+      install: &hosts
+        allow:
+          # Binary caches
+          - cache.nixos.org
+          - devenv.cachix.org
+          # Flake inputs: archive downloads redirect to codeload,
+          # branch names are resolved through the API
+          - github.com
+          - codeload.github.com
+          - api.github.com
+      # ... and rebuilt later whenever its files change
+      runtime: *hosts
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: [/usr/local/lib/devenv-kit/setup.sh]
+          user: "1000"
+          env: [WORKSPACE_DIR]
+          description: Set up devenv loading and build the project environment
+
+  - type: com.docker.sandbox/agent-context@2
+    config:
+      content: |
+        # Nix and devenv
+
+        `nix`, `devenv` and `direnv` are on PATH. Nix is a single-user
+        installation: you own `/nix`, there is no daemon, and Nix never needs
+        `sudo`.
+
+        - **Automatic loading:** a project whose `.envrc` contains `use devenv`
+          has its environment loaded into every new Bash shell that starts
+          inside it. Run the project's tools directly.
+        - **When it takes effect:** loading happens when a shell starts, not
+          when you `cd` within one command. After changing `devenv.nix` or
+          changing directory, run the next step as a new command.
+        - **Manual route:** `devenv shell -- <command>` works in any project
+          with a `devenv.nix`, with or without an `.envrc`.
+        - **New projects:** `devenv init --include-envrc` creates the files.
+        - **Missing tools:** add them to `devenv.nix` instead of using
+          `apt-get` or `nix profile install`.
+        - **`devenv-kit:` warnings** on stderr mean the environment did not
+          load and you are in the normal shell. The warning names a log file.
+          Fix the cause, then check with `devenv shell -- true`. Automatic
+          loading gives up after 90 seconds, so also use that command for
+          large first builds. After a failure it retries once a project file
+          changes or a minute has passed.
+        - **Approval:** only projects in the workspace are approved for
+          loading. Ask the user before running `direnv allow` anywhere else.
+        - **Blocked hosts:** the firewall allows cache.nixos.org,
+          devenv.cachix.org and GitHub. Other caches or source downloads can
+          fail with HTTP 403. Tell the user which host is needed.
