@@ -38,12 +38,7 @@ To set up a whole project, copy
 ### Let an agent do it
 
 The [sbxenv skill](skills/sbxenv/SKILL.md) creates a project's `sbxenv.yaml` or
-updates its kit versions. For Claude Code, copy it from a checkout of this
-repository, then ask for it or type `/sbxenv`:
-
-```bash
-mkdir -p ~/.claude/skills && cp -r skills/sbxenv ~/.claude/skills/
-```
+updates its kit versions.
 
 ### Verify the signature
 
