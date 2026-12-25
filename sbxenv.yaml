@@ -17,6 +17,8 @@ kits:
   - ./sbx/kits/network-allow
   # Nix and devenv, loaded automatically in projects with an .envrc
   - ./sbx/kits/devenv
+  # Keeps Claude Code from naming itself in commits and pull requests
+  - ./sbx/kits/claude-no-attribution
   # Installs gh and requests the GitHub credential
   - docker.io/sbx/github-cli:latest
 

@@ -1,0 +1,120 @@
+name: Release kits
+
+# Publishes every kit that has fix, feat or breaking commits since its last tag.
+# The Git tag comes last: if a step fails, the next run retries that version.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time. A skipped run is fine, the next one covers its commits.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Plan releases
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      releases: ${{ steps.plan.outputs.releases }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: cocogitto/cocogitto-action@52d0023b4396897f1815648e553db2ab8d782f3a # v4.2.0
+        with:
+          install-only: true
+      - id: plan
+        run: |
+          releases=$(.github/scripts/kits.sh plan)
+          echo "releases=$releases" | tee -a "$GITHUB_OUTPUT"
+
+  release:
+    name: Release ${{ matrix.kit }} ${{ matrix.version }}
+    needs: plan
+    if: needs.plan.outputs.releases != '[]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # Git tag and GitHub release
+      packages: write # push to ghcr.io
+      id-token: write # keyless signing
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.releases) }}
+    env:
+      KIT: ${{ matrix.kit }}
+      VERSION: ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: cocogitto/cocogitto-action@52d0023b4396897f1815648e553db2ab8d782f3a # v4.2.0
+        with:
+          install-only: true
+      - uses: docker/sandbox-kit-spec/actions/setup-tck@7c8b7cd53acc7271184b5c66ab0acb9613df56c7 # v3.0.0-m.14
+        with:
+          version: v3.0.0-m.14
+          sha256: cc246acdf0343f83a4f80d54fadf889f13e193c4b907d0c6c5a84aec7a46ebd8
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      # Image names must be lowercase
+      - name: Set image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}/$KIT" >> "$GITHUB_ENV"
+
+      - name: Write release notes
+        run: .github/scripts/kits.sh notes "$KIT" "$VERSION" > "$RUNNER_TEMP/notes.md"
+
+      # Without a tag, so that nobody gets the image before it is checked
+      - name: Build and push by digest
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: sbx/kits/${{ matrix.kit }}
+          file: sbx/kits/${{ matrix.kit }}/${{ matrix.kit }}.yaml
+          platforms: linux/amd64
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+
+      - name: Check the pushed kit
+        run: kit-tck validate "$IMAGE@$DIGEST"
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+
+      - name: Sign
+        run: cosign sign --yes "$IMAGE@$DIGEST"
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+
+      # 1.2.3, 1.2 and 1. No tag "0": any 0.x release may break something.
+      - name: Tag the image
+        run: |
+          minor=${VERSION%.*}
+          major=${VERSION%%.*}
+          tags=(--tag "$IMAGE:$VERSION" --tag "$IMAGE:$minor")
+          if [[ $major != 0 ]]; then tags+=(--tag "$IMAGE:$major"); fi
+          docker buildx imagetools create "${tags[@]}" "$IMAGE@$DIGEST"
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+
+      - name: Create Git tag and GitHub release
+        run: |
+          # shellcheck disable=SC2016 # the backticks are Markdown
+          printf '\n**Image:** `%s:%s`\n**Digest:** `%s`\n' "$IMAGE" "$VERSION" "$DIGEST" >> "$RUNNER_TEMP/notes.md"
+          gh release create "$KIT/$VERSION" --target "$GITHUB_SHA" \
+            --title "$KIT $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          GH_TOKEN: ${{ github.token }}

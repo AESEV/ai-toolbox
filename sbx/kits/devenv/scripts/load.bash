@@ -90,8 +90,8 @@ _devenv_kit_load() {
       [[ -z ${_DEVENV_KIT_PATH:-} ]] || _dk_old=${_dk_old#"$_DEVENV_KIT_PATH:"}
       export _DEVENV_KIT_PATH=${PATH%":$_dk_old"}
     elif [[ -n ${_DEVENV_KIT_PATH:-} && :$PATH: != *":$_DEVENV_KIT_PATH:"* ]]; then
-      # Something reset PATH after loading. Claude Code does this: it restores
-      # a saved PATH after BASH_ENV has run, then sources this file again.
+      # Something reset PATH after loading. Some agents do this: they restore
+      # a saved PATH after BASH_ENV has run, then source this file again.
       export PATH=$_DEVENV_KIT_PATH:$PATH
     fi
     [[ ! -f $_dk_mark ]] || rm -f "$_dk_mark"

@@ -1,3 +1,12 @@
+## Kits
+
+Add every new kit in `sbx/kits/` to both environment files, with a comment saying what it does:
+
+- `sbxenv.yaml`: as a local folder, `./sbx/kits/<kit>`
+- `sbx/sbxenv.example.yaml`: as the published image, `ghcr.io/aesev/ai-toolbox/<kit>:<<kit>-version>`
+
+The other steps are under "Add a kit" in `README.md`.
+
 ## Agent skills
 
 ### Issue tracker
