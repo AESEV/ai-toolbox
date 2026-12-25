@@ -22,6 +22,7 @@ An environment has one agent and any number of these kits:
 |---|---|
 | `ghcr.io/aesev/ai-toolbox/devenv` | the project has a `devenv.nix`, or the user wants Nix |
 | `ghcr.io/aesev/ai-toolbox/network-allow` | the agent needs package or image downloads from Docker, GitHub, PyPI or npm. It opens all of these hosts, so name them when you propose it. |
+| `ghcr.io/aesev/ai-toolbox/claude-no-attribution` | the agent is `claude` and the user doesn't want it named in commits and pull requests |
 | `docker.io/sbx/git-identity` | the agent commits |
 | `docker.io/sbx/github-cli` | the project is on GitHub. Needs the `github` binding from the template. |
 

@@ -23,6 +23,8 @@ kits:
   - ghcr.io/aesev/ai-toolbox/network-allow:<network-allow-version>
   # Nix and devenv, loaded automatically in projects with an .envrc
   - ghcr.io/aesev/ai-toolbox/devenv:<devenv-version>
+  # Keeps Claude Code from naming itself in commits and pull requests
+  - ghcr.io/aesev/ai-toolbox/claude-no-attribution:<claude-no-attribution-version>
   # Installs gh and requests the GitHub credential
   - docker.io/sbx/github-cli:<github-cli-version>
 

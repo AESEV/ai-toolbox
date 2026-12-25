@@ -11,6 +11,9 @@ monorepo_version_separator = "/"
 disable_bump_commit = true
 
 # One entry per folder in sbx/kits. CI fails if one is missing.
+[monorepo.packages.claude-no-attribution]
+path = "sbx/kits/claude-no-attribution"
+
 [monorepo.packages.devenv]
 path = "sbx/kits/devenv"
 

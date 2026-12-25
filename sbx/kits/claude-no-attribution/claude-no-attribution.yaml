@@ -1,0 +1,9 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: Claude without attribution
+description: Keeps Claude Code from naming itself in commits and pull requests
+sourceUrl: https://github.com/AESEV/ai-toolbox
+licenses: [MIT]
+
+dockerfile: claude-no-attribution.dockerfile
