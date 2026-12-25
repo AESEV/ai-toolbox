@@ -1,0 +1,18 @@
+# Cocogitto works out the kit versions from the commits. The release workflow
+# creates the tags (<kit>/<version>), so don't run `cog bump` by hand.
+branch_whitelist = ["main"]
+ignore_merge_commits = true
+
+# Every kit has its own version; the repository as a whole has none.
+generate_mono_repository_global_tag = false
+monorepo_version_separator = "/"
+
+# Tags only, no release commit. The changelog goes into the GitHub release.
+disable_bump_commit = true
+
+# One entry per folder in sbx/kits. CI fails if one is missing.
+[monorepo.packages.devenv]
+path = "sbx/kits/devenv"
+
+[monorepo.packages.network-allow]
+path = "sbx/kits/network-allow"
