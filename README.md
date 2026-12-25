@@ -23,7 +23,7 @@ Then add a kit when creating a sandbox. The available versions are listed under
 [Releases](https://github.com/AESEV/ai-toolbox/releases).
 
 ```bash
-sbx run claude --kit ghcr.io/aesev/ai-toolbox/devenv:0.1.0
+sbx run claude --kit ghcr.io/aesev/ai-toolbox/devenv:0.1.1
 ```
 
 To set up a whole project, copy
@@ -46,7 +46,7 @@ updates its kit versions.
 The release workflow signs every image:
 
 ```bash
-sbx kit verify ghcr.io/aesev/ai-toolbox/devenv:0.1.0 \
+sbx kit verify ghcr.io/aesev/ai-toolbox/devenv:0.1.1 \
   --certificate-identity https://github.com/AESEV/ai-toolbox/.github/workflows/release.yaml@refs/heads/main \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```

@@ -56,6 +56,11 @@ plan() {
       --format='%(refname:short)' "refs/tags/$kit/*")
     if [[ -z $latest ]]; then
       version=$first_version
+      # Their 0.1.0 was withdrawn. The release was immutable, so GitHub doesn't
+      # accept that tag again. Has no effect once they have a new tag.
+      case $kit in
+        claude-no-attribution | devenv | network-allow) version=0.1.1 ;;
+      esac
     elif [[ -z $(git rev-list -n 1 "$latest..HEAD" -- "sbx/kits/$kit") ]]; then
       # Cocogitto would release the same commits again if the tag is on HEAD
       continue
