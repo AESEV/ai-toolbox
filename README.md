@@ -25,6 +25,10 @@ Then add a kit when creating a sandbox. The available versions are listed under
 sbx run claude --kit ghcr.io/aesev/ai-toolbox/devenv:0.1.0
 ```
 
+To set up a whole project, copy
+[sbx/sbxenv.example.yaml](sbx/sbxenv.example.yaml) to its root as
+`sbxenv.yaml` and fill in the placeholders.
+
 | Tag | Moves to |
 |---|---|
 | `1.2.3` | never moves |
@@ -57,8 +61,8 @@ influence.
 
 - Each release gets a Git tag such as `devenv/0.1.0` and a GitHub release with
   its changelog. Don't create these tags by hand: the image wouldn't be built.
-- Merge pull requests with a merge commit or by rebasing. Squashing replaces the
-  checked commit messages.
+- Merge pull requests by rebasing. Squashing replaces the checked commit
+  messages, and `main` requires a linear history.
 - If a release fails, run the **Release kits** workflow again. The Git tag is
   created last, so an unfinished version is retried.
 

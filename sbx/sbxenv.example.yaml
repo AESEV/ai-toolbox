@@ -1,0 +1,36 @@
+# Example Docker Sandboxes environment with the published kits.
+#
+# 1. Copy this file to the root of your project as sbxenv.yaml.
+# 2. Replace the <...> placeholders. The kit versions are listed at
+#    https://github.com/AESEV/ai-toolbox/releases
+# 3. Allow the kit source once on the host, see the README of ai-toolbox.
+# 4. Start on the host with: sbx env run
+schemaVersion: "1"
+name: <project-name>
+
+# Built-in name; resolves to the workload kit docker.io/sbx/claude:latest
+agent: claude
+
+# Clone mode: the agent works on a private clone, not on the host working tree.
+workspace:
+  path: .
+  clone: true
+
+kits:
+  # Git user.name / user.email from the host (attribution only, no auth or signing)
+  - docker.io/sbx/git-identity:<git-identity-version>
+  # Firewall exceptions for Docker, GitHub, PyPI and npm
+  - ghcr.io/aesev/ai-toolbox/network-allow:<network-allow-version>
+  # Nix and devenv, loaded automatically in projects with an .envrc
+  - ghcr.io/aesev/ai-toolbox/devenv:<devenv-version>
+  # Installs gh and requests the GitHub credential
+  - docker.io/sbx/github-cli:<github-cli-version>
+
+# Approves sending the GitHub credential to these hosts only.
+# The token itself is set on the host: sbx secret set github
+bindings:
+  github:
+    apiKey:
+      domains:
+        - api.github.com
+        - github.com
