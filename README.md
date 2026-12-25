@@ -23,7 +23,7 @@ Then add a kit when creating a sandbox. The available versions are listed under
 [Releases](https://github.com/AESEV/ai-toolbox/releases).
 
 ```bash
-sbx run claude --kit ghcr.io/aesev/ai-toolbox/devenv:0.1.0
+sbx run claude --kit ghcr.io/aesev/ai-toolbox/devenv:0.1.1
 ```
 
 To set up a whole project, copy
@@ -46,7 +46,7 @@ updates its kit versions.
 The release workflow signs every image:
 
 ```bash
-sbx kit verify ghcr.io/aesev/ai-toolbox/devenv:0.1.0 \
+sbx kit verify ghcr.io/aesev/ai-toolbox/devenv:0.1.1 \
   --certificate-identity https://github.com/AESEV/ai-toolbox/.github/workflows/release.yaml@refs/heads/main \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
@@ -67,8 +67,8 @@ influence.
 
 - Each release gets a Git tag such as `devenv/0.1.0` and a GitHub release with
   its changelog. Don't create these tags by hand: the image wouldn't be built.
-- Merge pull requests by rebasing. Squashing replaces the checked commit
-  messages, and `main` requires a linear history.
+- Merge pull requests with a merge commit. Squashing replaces the checked commit
+  messages.
 - If a release fails, run the **Release kits** workflow again. The Git tag is
   created last, so an unfinished version is retried.
 
@@ -77,8 +77,8 @@ influence.
 1. Create `sbx/kits/<kit>/<kit>.yaml`.
 2. Add the folder to `cog.toml`.
 3. Merge to `main`. The first release is `0.1.0`.
-4. Make the new package public in its settings on GitHub; packages start out
-   private.
+4. Check that the new package is public. If not, change that in its settings on
+   GitHub.
 
 ## License
 
