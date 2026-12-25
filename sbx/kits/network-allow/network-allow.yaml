@@ -2,7 +2,9 @@
 schemaVersion: "3"
 kind: mixin
 displayName: Network allow
-description: Firewall exceptions for the ai-toolbox sandbox
+description: Firewall exceptions for Docker, GitHub, PyPI and npm
+sourceUrl: https://github.com/AESEV/ai-toolbox
+licenses: [MIT]
 
 capabilities:
   - type: com.docker.sandbox/network-policy@1

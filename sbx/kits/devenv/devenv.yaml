@@ -3,6 +3,8 @@ schemaVersion: "3"
 kind: mixin
 displayName: Nix and devenv
 description: Single-user Nix with devenv, loaded automatically through direnv
+sourceUrl: https://github.com/AESEV/ai-toolbox
+licenses: [MIT]
 
 args:
   nixVersion:
