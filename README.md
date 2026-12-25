@@ -5,6 +5,7 @@ as images for `linux/amd64`.
 
 | Kit | Image | What it adds |
 |---|---|---|
+| [claude-no-attribution](sbx/kits/claude-no-attribution) | `ghcr.io/aesev/ai-toolbox/claude-no-attribution` | Keeps Claude Code from naming itself in commits and pull requests |
 | [devenv](sbx/kits/devenv) | `ghcr.io/aesev/ai-toolbox/devenv` | Single-user Nix with devenv, loaded automatically through direnv |
 | [network-allow](sbx/kits/network-allow) | `ghcr.io/aesev/ai-toolbox/network-allow` | Firewall exceptions for Docker, GitHub, PyPI and npm |
 
