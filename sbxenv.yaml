@@ -21,6 +21,8 @@ kits:
   - ./sbx/kits/claude-no-attribution
   # Installs gh and requests the GitHub credential
   - docker.io/sbx/github-cli:latest
+  # Persists session even if sandbox gets deleted
+  - docker.io/sbx/claude-sessions:latest
 
 # Approves sending the GitHub credential to these hosts only.
 # The token itself is set on the host: sbx secret set github
