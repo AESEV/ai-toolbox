@@ -27,8 +27,8 @@ kits:
   - ghcr.io/aesev/ai-toolbox/claude-no-attribution:<claude-no-attribution-version>
   # Installs gh and requests the GitHub credential
   - docker.io/sbx/github-cli:<github-cli-version>
-    # Persists session even if sandbox gets deleted
-  - docker.io/sbx/claude-sessions:<claude-sessions>
+  # Persists session even if sandbox gets deleted
+  - docker.io/sbx/claude-sessions:<claude-sessions-version>
 
 # Approves sending the GitHub credential to these hosts only.
 # The token itself is set on the host: sbx secret set github
