@@ -6,4 +6,26 @@ description: Keeps Claude Code from naming itself in commits and pull requests
 sourceUrl: https://github.com/AESEV/ai-toolbox
 licenses: [MIT]
 
+# The claude kit writes settings.json in an install hook. Requiring it makes the
+# hook below run afterwards.
+requires: [claude, jq]
+
 dockerfile: claude-no-attribution.dockerfile
+
+capabilities:
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        # Claude Code ignores the managed settings file as soon as the user's
+        # organization delivers any managed setting from the server. The user
+        # settings still apply then.
+        - command: |
+            set -eu
+            settings=$HOME/.claude/settings.json
+            mkdir -p "${settings%/*}"
+            [ -s "$settings" ] || echo '{}' >"$settings"
+            jq -s '.[0] * .[1]' "$settings" \
+              /etc/claude-code/managed-settings.d/50-no-attribution.json >"$settings.tmp"
+            mv "$settings.tmp" "$settings"
+          user: agent
+          description: Turn off attribution in the Claude Code user settings
